@@ -31,14 +31,19 @@ struct HistoryItemView: View {
   }
 
   private func performSelect() {
-    if NSEvent.modifierFlags.contains(.command) && appState.multiSelectionEnabled {
-      appState.navigator.addToSelection(item: item)
+    if appState.multiSelectionEnabled &&
+        (NSEvent.modifierFlags.contains(.command) || appState.navigator.isMultiSelectInProgress) {
+      appState.navigator.toggleSelection(item: item)
     } else {
       let flags = NSEvent.ModifierFlags.currentModifierFlags
       Task {
         appState.history.select(item, flags: flags)
       }
     }
+  }
+
+  private var isMultiSelectCursor: Bool {
+    appState.navigator.isMultiSelectInProgress && appState.navigator.leadHistoryItem == item
   }
 
   var body: some View {
@@ -51,6 +56,8 @@ struct HistoryItemView: View {
       attributedTitle: item.attributedTitle,
       shortcuts: item.shortcuts,
       isSelected: item.isSelected,
+      isFocused: isMultiSelectCursor,
+      showSelectionCheckbox: appState.navigator.isMultiSelectInProgress,
       selectionIndex: item.multiSelectionIndex,
       selectionAppearance: selectionAppearance,
       accessibilityLabel: item.accessibilityLabel

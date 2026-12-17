@@ -20,6 +20,23 @@ struct HeaderView: View {
         )
         .padding(.horizontal, Popup.horizontalPadding)
 
+        if appState.multiSelectionEnabled {
+          ToolbarButton {
+            appState.toggleMultiSelectMode()
+          } label: {
+            Image(
+              systemName: appState.navigator.isMultiSelectInProgress
+                ? "checklist.checked" : "checklist"
+            )
+            .foregroundStyle(
+              appState.navigator.isMultiSelectInProgress ? Color.accentColor : .primary
+            )
+          }
+          .help("切换多选批量粘贴模式 (⌘⇧M)")
+          .accessibilityLabel(Text("切换多选模式"))
+          .padding(.trailing, 6)
+        }
+
         ToolbarButton {
           controller.togglePreview()
         } label: {
