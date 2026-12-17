@@ -147,6 +147,28 @@ class Popup {
   }
 
   private func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+    if !isClosed(),
+       AppState.shared.multiSelectionEnabled,
+       let window = AppState.shared.appDelegate?.panel,
+       window.isKeyWindow {
+      let modifiers = event.modifierFlags
+        .intersection(.deviceIndependentFlagsMask)
+        .subtracting([.capsLock, .numericPad, .function])
+      let isPlainSpace = event.keyCode == 49 && modifiers.isEmpty
+      let isShiftSpace = event.keyCode == 49 && modifiers == [.shift]
+
+      if isPlainSpace || isShiftSpace {
+        let hasMarkedText = (window.firstResponder as? NSTextInputClient)?.hasMarkedText() == true
+        if !hasMarkedText {
+          let searchEmpty = AppState.shared.history.searchQuery.isEmpty
+          if isShiftSpace || searchEmpty || AppState.shared.navigator.isMultiSelectInProgress {
+            AppState.shared.navigator.toggleCurrentItemSelection()
+            return nil
+          }
+        }
+      }
+    }
+
     if isHotKeyCode(Int(event.keyCode)) {
       if let item = History.shared.pressedShortcutItem {
         AppState.shared.navigator.select(item: item)
