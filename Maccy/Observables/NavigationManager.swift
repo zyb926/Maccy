@@ -110,29 +110,79 @@ class NavigationManager { // swiftlint:disable:this type_body_length
     }
   }
 
-  func addToSelection(item: HistoryItemDecorator) {
-    var newSelectionState = selection
-    var newLeadItem = leadHistoryItem
+  func toggleMultiSelectMode() {
+    if isMultiSelectInProgress {
+      exitMultiSelect()
+    } else {
+      enterMultiSelectMode()
+    }
+  }
 
-    if item.isSelected {
-      if newSelectionState.count <= 1 {
-        isManualMultiSelect = !isManualMultiSelect
+  func enterMultiSelectMode() {
+    let currentLead = leadHistoryItem ?? history.firstVisibleItem
+    withTransaction(Transaction()) {
+      isManualMultiSelect = true
+      selection = Selection()
+      leadHistoryItem = currentLead
+      footer.selectedItem = nil
+      scrollTarget = currentLead?.id
+    }
+  }
+
+  func exitMultiSelect() {
+    guard isManualMultiSelect || selection.count > 1 else {
+      isManualMultiSelect = false
+      return
+    }
+    let currentLead = leadHistoryItem ?? selection.items.last ?? history.firstVisibleItem
+    withTransaction(Transaction()) {
+      isManualMultiSelect = false
+      if let currentLead {
+        leadHistoryItem = currentLead
+        selection = Selection(items: [currentLead])
       } else {
-        newSelectionState.remove(item)
-        if item == newLeadItem {
-          newLeadItem = newSelectionState.items.last ?? leadHistoryItem
-        }
+        leadHistoryItem = nil
+        selection = Selection()
       }
+      footer.selectedItem = nil
+    }
+  }
+
+  func clearMultiSelection() {
+    guard isMultiSelectInProgress else { return }
+    withTransaction(Transaction()) {
+      isManualMultiSelect = true
+      selection = Selection()
+    }
+  }
+
+  func toggleSelection(item: HistoryItemDecorator) {
+    var newSelectionState = selection
+
+    if !isMultiSelectInProgress {
+      isManualMultiSelect = true
+      newSelectionState = Selection(items: [item])
+    } else if item.isSelected {
+      newSelectionState.remove(item)
     } else {
       newSelectionState.add(item)
-      newLeadItem = item
     }
 
     withTransaction(Transaction()) {
       selection = newSelectionState
-      leadHistoryItem = newLeadItem
-      scrollTarget = leadSelection
+      leadHistoryItem = item
+      footer.selectedItem = nil
+      scrollTarget = item.id
     }
+  }
+
+  func toggleCurrentItemSelection() {
+    guard let target = leadHistoryItem ?? history.firstVisibleItem else { return }
+    toggleSelection(item: target)
+  }
+
+  func addToSelection(item: HistoryItemDecorator) {
+    toggleSelection(item: item)
   }
 
   func extendSelection(
@@ -162,6 +212,13 @@ class NavigationManager { // swiftlint:disable:this type_body_length
       selection = newSelectionState
       leadHistoryItem = toItem
       scrollTarget = leadSelection
+    }
+  }
+
+  func hoverInMultiSelect(id: UUID) {
+    guard isMultiSelectInProgress else { return }
+    if let item = history.items.first(where: { $0.id == id }), leadHistoryItem != item {
+      leadHistoryItem = item
     }
   }
 
@@ -214,6 +271,16 @@ class NavigationManager { // swiftlint:disable:this type_body_length
     footerItem: FooterItem? = nil
   ) {
     isKeyboardNavigating = true
+    if isMultiSelectInProgress {
+      if let item {
+        withTransaction(Transaction()) {
+          leadHistoryItem = item
+          footer.selectedItem = nil
+          scroll(to: item.id, item: item)
+        }
+      }
+      return
+    }
     isManualMultiSelect = false
     select(item: item, footerItem: footerItem)
   }
@@ -236,12 +303,17 @@ class NavigationManager { // swiftlint:disable:this type_body_length
   }
 
   func highlightPrevious() {
-    guard let lead = leadSelection else { return }
+    guard let lead = leadSelection else {
+      if isMultiSelectInProgress, let first = history.firstVisibleItem {
+        selectFromKeyboardNavigation(item: first)
+      }
+      return
+    }
 
     if let historyItem = history.firstVisibleItem(where: { $0.id == lead }) {
       if let nextItem = history.visibleItem(before: historyItem) {
         selectFromKeyboardNavigation(item: nextItem)
-      } else if history.pasteStack != nil {
+      } else if !isMultiSelectInProgress && history.pasteStack != nil {
         selectWithoutScrolling(item: nil)
       } else {
         highlightFirst()
@@ -256,7 +328,12 @@ class NavigationManager { // swiftlint:disable:this type_body_length
   }
 
   func highlightNext(allowCycle: Bool = false) {
-    guard let lead = leadSelection else { return }
+    guard let lead = leadSelection else {
+      if isMultiSelectInProgress, let first = history.firstVisibleItem {
+        selectFromKeyboardNavigation(item: first)
+      }
+      return
+    }
 
     if leadSelection == history.pasteStack?.id {
       highlightFirst()
@@ -266,7 +343,7 @@ class NavigationManager { // swiftlint:disable:this type_body_length
     if let historyItem = history.firstVisibleItem(where: { $0.id == lead }) {
       if let nextItem = history.visibleItem(after: historyItem) {
         selectFromKeyboardNavigation(item: nextItem)
-      } else if let nextItem = footer.firstVisibleItem {
+      } else if !isMultiSelectInProgress, let nextItem = footer.firstVisibleItem {
         selectFromKeyboardNavigation(footerItem: nextItem)
       } else if allowCycle {
         highlightFirst()
@@ -284,10 +361,16 @@ class NavigationManager { // swiftlint:disable:this type_body_length
   }
 
   func highlightLast() {
-    guard let lead = leadSelection else { return }
+    guard let lead = leadSelection else {
+      if isMultiSelectInProgress, let last = history.lastVisibleItem {
+        selectFromKeyboardNavigation(item: last)
+      }
+      return
+    }
 
     if let historyItem = history.firstVisibleItem(where: { $0.id == lead }) {
-      if historyItem == history.lastVisibleItem,
+      if !isMultiSelectInProgress,
+         historyItem == history.lastVisibleItem,
          let nextItem = footer.firstVisibleItem {
         selectFromKeyboardNavigation(footerItem: nextItem)
       } else {

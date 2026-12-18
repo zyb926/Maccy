@@ -152,6 +152,10 @@ struct HistoryListView: View {
     .accessibilityIdentifier("history-scroll-view")
 
     VStack(spacing: 0) {
+      if appState.navigator.isMultiSelectInProgress {
+        MultiSelectActionBarView()
+      }
+
       if bottomSeparatorVisible {
         bottomSeparator()
       }
@@ -161,6 +165,9 @@ struct HistoryListView: View {
       }
     }
     .padding(.bottom, bottomPinsVisible ? bottomPadding : 0)
+    .onChange(of: appState.navigator.isMultiSelectInProgress) {
+      appState.popup.needsResize = true
+    }
     .readHeight(appState, into: \.popup.extraBottomHeight)
   }
 }

@@ -1,3 +1,38 @@
+> [!NOTE]
+> **Maccy Plus** is an independent enhanced fork of [p0deje/Maccy](https://github.com/p0deje/Maccy) (MIT License, Copyright © Alexey Rodionov). It uses a separate Bundle ID (`com.zyb926.Maccy`) and isolated database (`MaccyPlus`), so it can coexist safely with the original Maccy.
+
+# Maccy Plus
+
+[简体中文](./README.zh-CN.md) | English · [Download Latest Release (macOS Universal)](https://github.com/zyb926/Maccy/releases/latest)
+
+**Maccy Plus** builds on Maccy v2.8.0 with **non-contiguous multi-selection, smart batch paste, one-click folder export, and 0ms instant hover preview** — while keeping original single-item copy/paste completely unchanged.
+
+### What's New in Maccy Plus
+
+* **Non-Contiguous Multi-Select (Mouse & Keyboard)** — Pick any combination of non-adjacent images or text items (including items beyond `⌘1`–`⌘9`):
+  * <kbd>⌘</kbd> + Click any item, or press <kbd>Space</kbd> (when search is empty) to start selecting;
+  * Press <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>M</kbd> (or click the top-right checklist button) to toggle multi-select mode;
+  * Use <kbd>↑</kbd> / <kbd>↓</kbd> to move the focus cursor without clearing checked items, <kbd>Space</kbd> / click / <kbd>⌘1</kbd>–<kbd>⌘9</kbd> to toggle, and <kbd>Esc</kbd> to exit multi-select.
+* **Smart Batch Paste (<kbd>Enter</kbd>)** — Automatically adapts to what you selected:
+  * **All images** → exports clipboard screenshots to temporary PNG files and writes all `fileURL`s to the pasteboard in one shot (works directly in Finder folders, WeChat, Feishu/Lark, Slack, and multi-image upload boxes).
+  * **All text** → joins items with newlines in selection order and pastes once.
+  * **Mixed content** (or press <kbd>⌥</kbd> + <kbd>Enter</kbd> anytime) → sequentially auto-pastes items `1 → 2 → 3` in order.
+* **Batch Save to Folder (<kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>S</kbd>)** — Export selected images/files/text directly into any local folder with automatic collision-safe naming (`Maccy_YYYYMMDD_HHmmss_01.png`).
+* **0ms Instant Hover Preview** — Removes the 1.5s default preview delay and enables live hover preview even during multi-select mode (adjustable back to any delay from `0` ms in Preferences → Appearance).
+
+### Download & First-Launch Install Guide (macOS 14+, Apple Silicon & Intel)
+
+1. Download **`Maccy-Plus-v2.8.0-plus.1-universal.zip`** from [Releases](https://github.com/zyb926/Maccy/releases/latest), unzip it, and drag **`Maccy Plus.app`** into `/Applications`.
+2. **First launch (unsigned personal build)**: Because this community build is ad-hoc signed without Apple Developer notarization, macOS Gatekeeper may warn that the app is "damaged" or from an unidentified developer. Run this once in Terminal to clear the quarantine attribute, then open `Maccy Plus.app`:
+   ```sh
+   xattr -cr "/Applications/Maccy Plus.app"
+   ```
+3. **Enable Auto-Paste**: Open `Maccy Plus` → **Preferences → General** and check **Paste automatically** (and **Launch at login** if desired), then grant **Accessibility** permission to `Maccy Plus` in **System Settings → Privacy & Security → Accessibility** and restart `Maccy Plus`.
+
+---
+
+## Original Maccy Documentation
+
 > [!WARNING]
 > **Beware of fake websites impersonating Maccy.** Malicious sites (such as `maccyapp.net` and `maccyapp.com`) distribute malware disguised as Maccy. [**maccy.app**](https://maccy.app) is the **only** official website.
 

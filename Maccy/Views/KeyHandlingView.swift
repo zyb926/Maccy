@@ -153,8 +153,28 @@ struct KeyHandlingView<Content: View>: View {
           appState.select(flags: .currentModifierFlags)
           return .handled
         case .close:
-          appState.popup.close()
+          if appState.navigator.isMultiSelectInProgress {
+            appState.navigator.exitMultiSelect()
+          } else {
+            appState.popup.close()
+          }
           return .handled
+        case .toggleMultiSelectMode:
+          appState.toggleMultiSelectMode()
+          return .handled
+        case .toggleItemSelection:
+          let shiftPressed = NSApp.currentEvent?.modifierFlags.contains(.shift) == true
+          if shiftPressed || searchQuery.isEmpty || appState.navigator.isMultiSelectInProgress {
+            appState.navigator.toggleCurrentItemSelection()
+            return .handled
+          }
+          return .ignored
+        case .exportSelectionToFolder:
+          if !appState.navigator.selection.isEmpty {
+            appState.exportSelectionToFolder()
+            return .handled
+          }
+          return .ignored
         case .togglePreview:
           appState.preview.togglePreview()
           return .handled
@@ -163,6 +183,10 @@ struct KeyHandlingView<Content: View>: View {
         }
 
         if let item = appState.history.pressedShortcutItem {
+          if appState.navigator.isMultiSelectInProgress {
+            appState.navigator.toggleSelection(item: item)
+            return .handled
+          }
           appState.navigator.select(item: item)
           Task {
             try? await Task.sleep(for: .milliseconds(50))

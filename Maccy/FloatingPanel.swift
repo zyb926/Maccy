@@ -220,8 +220,9 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
     let appState = AppState.shared
     appState.preview.state = .closed
     appState.isEditingItem = false
+    appState.isExportingSelection = false
     appState.navigator.isDragAndDropInProgress = false
-    appState.navigator.isManualMultiSelect = false
+    appState.navigator.exitMultiSelect()
     isPresented = false
     statusBarButton?.isHighlighted = false
     onClose()

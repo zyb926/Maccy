@@ -16,7 +16,10 @@ class Storage {
     return ByteCountFormatter().string(fromByteCount: size)
   }
 
-  private let url = URL.applicationSupportDirectory.appending(path: "Maccy/Storage.sqlite")
+  private let url: URL = {
+    let folder = Bundle.main.bundleIdentifier == "org.p0deje.Maccy" ? "Maccy" : "MaccyPlus"
+    return URL.applicationSupportDirectory.appending(path: "\(folder)/Storage.sqlite")
+  }()
 
   init() {
     var config = ModelConfiguration(url: url)

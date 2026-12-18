@@ -39,6 +39,9 @@ enum KeyChord: CaseIterable {
   case pinOrUnpin
   case selectCurrentItem
   case close
+  case exportSelectionToFolder
+  case toggleItemSelection
+  case toggleMultiSelectMode
   case togglePreview
   case unknown
 
@@ -114,6 +117,13 @@ enum KeyChord: CaseIterable {
          (.p, [.control, .option]),
          (.pageUp, []):
       self = .moveToFirst
+    case (.m, [.command, .shift]):
+      self = AppState.shared.multiSelectionEnabled ? .toggleMultiSelectMode : .ignored
+    case (.s, [.command, .shift]):
+      self = AppState.shared.multiSelectionEnabled ? .exportSelectionToFolder : .ignored
+    case (.space, []),
+         (.space, [.shift]):
+      self = AppState.shared.multiSelectionEnabled ? .toggleItemSelection : .unknown
     case (KeyChord.pinKey, KeyChord.pinModifiers):
       self = .pinOrUnpin
     case (.comma, [.command]):

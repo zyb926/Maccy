@@ -119,6 +119,52 @@ class Clipboard {
     }
   }
 
+  @MainActor
+  func copyFileURLsSilently(_ urls: [URL]) {
+    guard !urls.isEmpty else { return }
+    pasteboard.clearContents()
+    pasteboard.writeObjects(urls as [NSURL])
+    changeCount = pasteboard.changeCount
+    sync()
+  }
+
+  @MainActor
+  func copyStringSilently(_ string: String) {
+    pasteboard.clearContents()
+    pasteboard.setString(string, forType: .string)
+    changeCount = pasteboard.changeCount
+    sync()
+  }
+
+  @MainActor
+  func copyItemSilently(_ item: HistoryItem, removeFormatting: Bool = false) {
+    pasteboard.clearContents()
+    var contents = item.contents
+
+    if removeFormatting {
+      contents = clearFormatting(contents)
+    }
+
+    for content in contents {
+      guard content.type != NSPasteboard.PasteboardType.fileURL.rawValue else { continue }
+      pasteboard.setData(content.value, forType: NSPasteboard.PasteboardType(content.type))
+    }
+
+    let fileURLItems: [NSPasteboardItem] = contents.compactMap { content in
+      guard content.type == NSPasteboard.PasteboardType.fileURL.rawValue else { return nil }
+      guard let value = content.value else { return nil }
+      let pasteItem = NSPasteboardItem()
+      pasteItem.setData(value, forType: NSPasteboard.PasteboardType(content.type))
+      return pasteItem
+    }
+    if !fileURLItems.isEmpty {
+      pasteboard.writeObjects(fileURLItems)
+    }
+
+    changeCount = pasteboard.changeCount
+    sync()
+  }
+
   // Based on https://github.com/Clipy/Clipy/blob/develop/Clipy/Sources/Services/PasteService.swift.
   func paste() {
     Accessibility.check()
@@ -169,6 +215,7 @@ class Clipboard {
       // External copy occurred. Stop the current paste stack.
       // Maybe queue it into the paste stack? Configurable behaviour?
       AppState.shared.history.interruptPasteStack()
+      BatchPasteManager.shared.cancelSequentialPaste()
     }
 
     if Defaults[.ignoreEvents] {

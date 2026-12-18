@@ -8,7 +8,7 @@ import SwiftUI
 class AppState: Sendable {
   static let shared = AppState(history: History.shared, footer: Footer())
 
-  let multiSelectionEnabled = false
+  let multiSelectionEnabled = true
 
   var appDelegate: AppDelegate?
   var popup: Popup
@@ -18,8 +18,9 @@ class AppState: Sendable {
   var preview: SlideoutController
 
   var isEditingItem: Bool = false
+  var isExportingSelection: Bool = false
   var suppressPopupAutoClose: Bool {
-    return navigator.isDragAndDropInProgress || isEditingItem
+    return navigator.isDragAndDropInProgress || isEditingItem || isExportingSelection
   }
 
   var searchVisible: Bool {
@@ -58,13 +59,12 @@ class AppState: Sendable {
 
   @MainActor
   func select(flags modifierFlags: NSEvent.ModifierFlags) {
-    if !navigator.selection.isEmpty {
-      if navigator.isMultiSelectInProgress {
-        navigator.isManualMultiSelect = false
-        history.startPasteStack(selection: &navigator.selection, flags: modifierFlags)
-      } else {
-        history.select(navigator.selection.first, flags: modifierFlags)
-      }
+    if navigator.isMultiSelectInProgress {
+      guard !navigator.selection.isEmpty else { return }
+      let forceSequential = modifierFlags.contains(.option)
+      batchPasteSelection(forceSequential: forceSequential, flags: modifierFlags)
+    } else if !navigator.selection.isEmpty {
+      history.select(navigator.selection.first, flags: modifierFlags)
     } else if let item = footer.selectedItem {
       // TODO: Use item.suppressConfirmation, but it's not updated!
       if item.confirmation != nil, Defaults[.suppressClearAlert] == false {
@@ -75,6 +75,50 @@ class AppState: Sendable {
     } else {
       Clipboard.shared.copyInMaccy(history.searchQuery)
       history.searchQuery = ""
+    }
+  }
+
+  @MainActor
+  func toggleMultiSelectMode() {
+    guard multiSelectionEnabled else { return }
+    navigator.toggleMultiSelectMode()
+  }
+
+  @MainActor
+  func batchPasteSelection(
+    forceSequential: Bool = false,
+    flags modifierFlags: NSEvent.ModifierFlags = []
+  ) {
+    let selectedItems = navigator.selection.items
+    guard !selectedItems.isEmpty else { return }
+
+    navigator.exitMultiSelect()
+    BatchPasteManager.shared.paste(
+      items: selectedItems,
+      flags: modifierFlags,
+      forceSequential: forceSequential
+    )
+    Task {
+      history.searchQuery = ""
+    }
+  }
+
+  @MainActor
+  func exportSelectionToFolder() {
+    let selectedItems = navigator.selection.items
+    guard !selectedItems.isEmpty else { return }
+
+    isExportingSelection = true
+    defer {
+      isExportingSelection = false
+    }
+
+    if BatchPasteManager.shared.exportToFolderInteractively(items: selectedItems) {
+      navigator.exitMultiSelect()
+      popup.close()
+      Task {
+        history.searchQuery = ""
+      }
     }
   }
 

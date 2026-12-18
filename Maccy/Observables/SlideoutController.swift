@@ -65,7 +65,7 @@ enum ResizingMode {
 @Observable
 class SlideoutController {
   let logger = Logger(label: "org.p0deje.Maccy")
-  private static let animationDuration = 0.25
+  private static let animationDuration = 0.15
 
   let onContentResize: (CGFloat) -> Void
   let onSlideoutResize: (CGFloat) -> Void
@@ -229,7 +229,10 @@ class SlideoutController {
     guard !state.isOpen else { return }
 
     autoOpenTask = Task { @MainActor in
-      try? await Task.sleep(for: .milliseconds(Defaults[.previewDelay]))
+      let delay = Defaults[.previewDelay]
+      if delay > 0 {
+        try? await Task.sleep(for: .milliseconds(delay))
+      }
       guard !Task.isCancelled else { return }
       guard Defaults[.openPreviewAutomatically] else { return }
 

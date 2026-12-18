@@ -37,6 +37,8 @@ struct ListItemView<Title: View, ID: Hashable>: View {
   var attributedTitle: AttributedString?
   var shortcuts: [KeyShortcut]
   var isSelected: Bool
+  var isFocused: Bool = false
+  var showSelectionCheckbox: Bool = false
   var selectionIndex: Int?
   var help: LocalizedStringKey?
   var selectionAppearance: SelectionAppearance = .none
@@ -55,6 +57,15 @@ struct ListItemView<Title: View, ID: Hashable>: View {
 
   var body: some View {
     HStack(spacing: 0) {
+      if showSelectionCheckbox {
+        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+          .font(.system(size: 13))
+          .foregroundStyle(isSelected ? Color.white : .secondary)
+          .padding(.leading, 7)
+          .padding(.trailing, 2)
+          .accessibilityHidden(true)
+      }
+
       if showIcons, let appIcon {
         VStack {
           Spacer(minLength: 0)
@@ -128,6 +139,15 @@ struct ListItemView<Title: View, ID: Hashable>: View {
       isSelected ? Color.accentColor.opacity(0.8) : .white.opacity(0.001),
       in: selectionAppearance.rect(cornerRadius: Popup.cornerRadius)
     )
+    .overlay {
+      if isFocused {
+        RoundedRectangle(cornerRadius: Popup.cornerRadius, style: .continuous)
+          .stroke(
+            isSelected ? Color.white.opacity(0.85) : Color.accentColor.opacity(0.85),
+            lineWidth: 1.5
+          )
+      }
+    }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(accessibilityLabel))
     .accessibilityAddTraits(isSelected ? .isSelected : [])
