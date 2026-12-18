@@ -1,3 +1,38 @@
+> [!NOTE]
+> **Maccy Plus** 是基于开源项目 [p0deje/Maccy](https://github.com/p0deje/Maccy)（MIT 协议，Copyright © Alexey Rodionov）二次开发的增强版本。使用独立的 Bundle ID（`com.zyb926.Maccy`）与数据库目录（`MaccyPlus`），可与原版 Maccy 独立共存。
+
+# Maccy Plus（增强版）
+
+[English](./README.md) | 简体中文 · [下载最新通用版安装包 (macOS Universal)](https://github.com/zyb926/Maccy/releases/latest)
+
+**Maccy Plus** 在 Maccy v2.8.0 的基础上新增了**非连续多选、智能统一粘贴、一键批量存文件夹与 0ms 即时悬停预览**，同时完整保留原版单条复制/粘贴的使用习惯。
+
+### 新增核心功能
+
+* **非连续多选（鼠标 & 纯键盘全支持）**：可跨行挑选任意多张图片或文本（包括第 9 条以后没有 `⌘1~9` 快捷键的记录）：
+  * 平时按住 <kbd>⌘</kbd> + 点击任意项，或搜索框为空时按 <kbd>空格 (Space)</kbd> 即可进入多选；
+  * 按 <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>M</kbd>（或点击顶部搜索框右侧的「清单勾选」图标）随时开关多选模式；
+  * 多选模式下，方向键 <kbd>↑</kbd> / <kbd>↓</kbd> 仅移动光标框、**不会清空已勾选项**；按 <kbd>空格</kbd> / 单击 / <kbd>⌘1~9</kbd> 勾选或取消（带 `1、2、3…` 顺序角标），按 <kbd>Esc</kbd> 退出多选。
+* **智能统一粘贴（<kbd>Enter</kbd>）**：自动识别选中内容类型：
+  * **全选图片** → 将内存截图转为临时 PNG 文件并把多个 `fileURL` 一次性写入剪贴板粘贴（可直接一次贴入 **Finder 文件夹**、**微信 / 飞书 / Slack** 及多数多图上传框）。
+  * **全选文本** → 按勾选顺序用换行符拼接后一次粘贴。
+  * **图文混选**（或随时按 <kbd>⌥</kbd> + <kbd>Enter</kbd>）→ 按勾选序号 `1 → 2 → 3` 逐条自动顺序粘贴。
+* **一键批量保存到文件夹（<kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>S</kbd>）**：直接选择本地目录将选中的图片/文件/文本永久导出保存（自动按时间戳编号并防重名）。
+* **0ms 悬停即刻大图预览**：将默认预览延迟从 1.5 秒降至 `0` ms（可在「偏好设置 → 外观」自由调整），并在多选模式下支持鼠标悬停实时切换侧边大图预览。
+
+### 下载与首次安装指引（macOS 14+，同时支持 Apple Silicon 与 Intel）
+
+1. 前往 [Releases](https://github.com/zyb926/Maccy/releases/latest) 下载 **`Maccy-Plus-v2.8.0-plus.1-universal.zip`**，解压后将 **`Maccy Plus.app`** 拖入「应用程序（Applications）」文件夹。
+2. **首次打开解除隔离提示**：本项目为个人本地免费签名，未购买苹果开发者公证，首次打开时 macOS 可能会提示“无法验证开发者”或“文件已损坏”。在终端执行以下一行命令后即可正常双击打开：
+   ```sh
+   xattr -cr "/Applications/Maccy Plus.app"
+   ```
+3. **开启自动粘贴**：打开 `Maccy Plus` → 「偏好设置 → 通用」，勾选「自动粘贴」（以及按需勾选「登录时启动」），并在 **系统设置 → 隐私与安全性 → 辅助功能** 中添加并开启 **`Maccy Plus`**，随后退出并重新打开一次软件即可生效。
+
+---
+
+## 原版 Maccy 说明文档
+
 > [!WARNING]
 > **警惕仿冒 Maccy 的虚假网站。** 恶意网站（例如 `maccyapp.net` 和 `maccyapp.com`）会分发伪装成 Maccy 的恶意软件。[**maccy.app**](https://maccy.app) 是**唯一**官方网站。
 
