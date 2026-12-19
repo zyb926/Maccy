@@ -5,7 +5,7 @@
 
 [简体中文](./README.zh-CN.md) | English · [Download Latest Release (macOS Universal)](https://github.com/zyb926/Maccy/releases/latest)
 
-**Maccy Plus** builds on Maccy v2.8.0 with **non-contiguous multi-selection, smart batch paste, one-click folder export, and 0ms instant hover preview** — while keeping original single-item copy/paste completely unchanged.
+**Maccy Plus** builds on Maccy v2.8.0 with **non-contiguous multi-selection, smart batch paste, one-click folder export, 0ms instant hover preview, and inline preview text editing with partial `⌘C` copy** — while keeping original single-item copy/paste completely unchanged.
 
 ### What's New in Maccy Plus
 
@@ -19,10 +19,11 @@
   * **Mixed content** (or press <kbd>⌥</kbd> + <kbd>Enter</kbd> anytime) → sequentially auto-pastes items `1 → 2 → 3` in order.
 * **Batch Save to Folder (<kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>S</kbd>)** — Export selected images/files/text directly into any local folder with automatic collision-safe naming (`Maccy_YYYYMMDD_HHmmss_01.png`).
 * **0ms Instant Hover Preview** — Removes the 1.5s default preview delay and enables live hover preview even during multi-select mode (adjustable back to any delay from `0` ms in Preferences → Appearance).
+* **Inline Preview Text Editing & Partial Copy** — Click directly inside the right-side text preview to edit or delete text in place with live auto-save (updates the list title immediately, supports `⌘Z` undo, `⌘⏎` to paste immediately, and `Esc` to exit); highlight any substring and press <kbd>⌘</kbd> + <kbd>C</kbd> to copy just that snippet, then click into your chat/editor and press <kbd>⌘</kbd> + <kbd>V</kbd> right away.
 
 ### Download & First-Launch Install Guide (macOS 14+, Apple Silicon & Intel)
 
-1. Download **`Maccy-Plus-v2.8.0-plus.1-universal.zip`** from [Releases](https://github.com/zyb926/Maccy/releases/latest), unzip it, and drag **`Maccy Plus.app`** into `/Applications`.
+1. Download **`Maccy-Plus-v2.8.0-plus.2-universal.zip`** from [Releases](https://github.com/zyb926/Maccy/releases/latest), unzip it, and drag **`Maccy Plus.app`** into `/Applications`.
 2. **First launch (unsigned personal build)**: Because this community build is ad-hoc signed without Apple Developer notarization, macOS Gatekeeper may warn that the app is "damaged" or from an unidentified developer. Run this once in Terminal to clear the quarantine attribute, then open `Maccy Plus.app`:
    ```sh
    xattr -cr "/Applications/Maccy Plus.app"

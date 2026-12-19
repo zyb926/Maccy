@@ -5,7 +5,7 @@
 
 [English](./README.md) | 简体中文 · [下载最新通用版安装包 (macOS Universal)](https://github.com/zyb926/Maccy/releases/latest)
 
-**Maccy Plus** 在 Maccy v2.8.0 的基础上新增了**非连续多选、智能统一粘贴、一键批量存文件夹与 0ms 即时悬停预览**，同时完整保留原版单条复制/粘贴的使用习惯。
+**Maccy Plus** 在 Maccy v2.8.0 的基础上新增了**非连续多选、智能统一粘贴、一键批量存文件夹、0ms 即时悬停预览与右侧预览区原位编辑 / 局部 `⌘C` 复制**，同时完整保留原版单条复制/粘贴的使用习惯。
 
 ### 新增核心功能
 
@@ -19,10 +19,11 @@
   * **图文混选**（或随时按 <kbd>⌥</kbd> + <kbd>Enter</kbd>）→ 按勾选序号 `1 → 2 → 3` 逐条自动顺序粘贴。
 * **一键批量保存到文件夹（<kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>S</kbd>）**：直接选择本地目录将选中的图片/文件/文本永久导出保存（自动按时间戳编号并防重名）。
 * **0ms 悬停即刻大图预览**：将默认预览延迟从 1.5 秒降至 `0` ms（可在「偏好设置 → 外观」自由调整），并在多选模式下支持鼠标悬停实时切换侧边大图预览。
+* **右侧预览区原位编辑与局部 `⌘C` 复制**：文字记录在右侧预览区可直接单击修改或删除多余字句，边改边自动保存并同步左侧标题（支持 `⌘Z` 撤销、`⌘⏎` 立即粘贴整条、`Esc` 退出编辑）；也可直接划选局部文字按 <kbd>⌘</kbd> + <kbd>C</kbd>，关闭弹窗到输入框按 <kbd>⌘</kbd> + <kbd>V</kbd> 立刻粘贴局部片段。
 
 ### 下载与首次安装指引（macOS 14+，同时支持 Apple Silicon 与 Intel）
 
-1. 前往 [Releases](https://github.com/zyb926/Maccy/releases/latest) 下载 **`Maccy-Plus-v2.8.0-plus.1-universal.zip`**，解压后将 **`Maccy Plus.app`** 拖入「应用程序（Applications）」文件夹。
+1. 前往 [Releases](https://github.com/zyb926/Maccy/releases/latest) 下载 **`Maccy-Plus-v2.8.0-plus.2-universal.zip`**，解压后将 **`Maccy Plus.app`** 拖入「应用程序（Applications）」文件夹。
 2. **首次打开解除隔离提示**：本项目为个人本地免费签名，未购买苹果开发者公证，首次打开时 macOS 可能会提示“无法验证开发者”或“文件已损坏”。在终端执行以下一行命令后即可正常双击打开：
    ```sh
    xattr -cr "/Applications/Maccy Plus.app"

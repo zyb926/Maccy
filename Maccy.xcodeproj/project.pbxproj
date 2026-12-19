@@ -17,6 +17,7 @@
 		2F0EC7812E773F1D003E2EA9 /* PasteStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F0EC7802E773F1D003E2EA9 /* PasteStack.swift */; };
 		9A1000012F00000100000001 /* BatchPasteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1000022F00000100000001 /* BatchPasteManager.swift */; };
 		9A1000032F00000100000001 /* MultiSelectActionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1000042F00000100000001 /* MultiSelectActionBarView.swift */; };
+		9A1000072F00000100000001 /* InlinePreviewTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1000082F00000100000001 /* InlinePreviewTextEditor.swift */; };
 		9A1000052F00000100000001 /* BatchMultiSelectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1000062F00000100000001 /* BatchMultiSelectTests.swift */; };
 		2F0EC7852E774083003E2EA9 /* PasteStackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F0EC7842E77407C003E2EA9 /* PasteStackView.swift */; };
 		2F0EC7872E774099003E2EA9 /* PasteStackItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F0EC7862E774093003E2EA9 /* PasteStackItemView.swift */; };
@@ -215,6 +216,7 @@
 		2F0EC7802E773F1D003E2EA9 /* PasteStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteStack.swift; sourceTree = "<group>"; };
 		9A1000022F00000100000001 /* BatchPasteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchPasteManager.swift; sourceTree = "<group>"; };
 		9A1000042F00000100000001 /* MultiSelectActionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiSelectActionBarView.swift; sourceTree = "<group>"; };
+		9A1000082F00000100000001 /* InlinePreviewTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlinePreviewTextEditor.swift; sourceTree = "<group>"; };
 		9A1000062F00000100000001 /* BatchMultiSelectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchMultiSelectTests.swift; sourceTree = "<group>"; };
 		2F0EC7842E77407C003E2EA9 /* PasteStackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteStackView.swift; sourceTree = "<group>"; };
 		2F0EC7862E774093003E2EA9 /* PasteStackItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteStackItemView.swift; sourceTree = "<group>"; };
@@ -756,6 +758,7 @@
 				DA1969112C3F0DD200258481 /* HistoryItemView.swift */,
 				DAA072D42C40AC52006DDFD2 /* HistoryListView.swift */,
 				9A1000042F00000100000001 /* MultiSelectActionBarView.swift */,
+				9A1000082F00000100000001 /* InlinePreviewTextEditor.swift */,
 				2F0EC7882E7743D9003E2EA9 /* HoverSelectionModifier.swift */,
 				DA19690D2C3EEFA900258481 /* KeyboardShortcutView.swift */,
 				DA19691E2C3F5F0600258481 /* KeyHandlingView.swift */,
@@ -1186,6 +1189,7 @@
 				2F0EC7812E773F1D003E2EA9 /* PasteStack.swift in Sources */,
 				9A1000012F00000100000001 /* BatchPasteManager.swift in Sources */,
 				9A1000032F00000100000001 /* MultiSelectActionBarView.swift in Sources */,
+				9A1000072F00000100000001 /* InlinePreviewTextEditor.swift in Sources */,
 				DA5078992CF2676B00215488 /* MouseMovedViewModifer.swift in Sources */,
 				DA19690E2C3EEFA900258481 /* KeyboardShortcutView.swift in Sources */,
 				2FD499472FFC4AEF00149F02 /* ItemEditorView.swift in Sources */,

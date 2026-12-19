@@ -31,6 +31,11 @@ struct HistoryItemView: View {
   }
 
   private func performSelect() {
+    if appState.isInlineEditingPreview {
+      appState.isInlineEditingPreview = false
+      appState.appDelegate?.panel.makeFirstResponder(nil)
+    }
+
     if appState.multiSelectionEnabled &&
         (NSEvent.modifierFlags.contains(.command) || appState.navigator.isMultiSelectInProgress) {
       appState.navigator.toggleSelection(item: item)

@@ -186,5 +186,42 @@ extension SharedStateTests {
       #expect(secondExport.count == 1)
       #expect(secondExport[0].lastPathComponent == "Maccy_20261216_200000_01_2.png")
     }
+
+    @Test("Inline preview text edit updates content, title, strips rich formats, and rejects empty text")
+    func inlinePreviewTextEditing() {
+      let richItem = HistoryItem(contents: [
+        HistoryItemContent(
+          type: NSPasteboard.PasteboardType.string.rawValue,
+          value: Data("Lauren Tan (GitHub: poteto) 开发的 pstack".utf8)
+        ),
+        HistoryItemContent(
+          type: NSPasteboard.PasteboardType.html.rawValue,
+          value: Data("<p>Lauren Tan (GitHub: poteto) 开发的 pstack</p>".utf8)
+        )
+      ])
+      richItem.title = richItem.generateTitle()
+      let decorator = history.add(richItem)
+
+      #expect(decorator.canEditTextInline)
+      let updated = decorator.updatePlainTextContent("Lauren Tan 开发的 pstack")
+      #expect(updated)
+      #expect(decorator.item.text == "Lauren Tan 开发的 pstack")
+      #expect(decorator.title == "Lauren Tan 开发的 pstack")
+      #expect(decorator.previewText.string == "Lauren Tan 开发的 pstack")
+      #expect(!decorator.hasRichText)
+
+      // Empty or whitespace-only text must not wipe the record.
+      let rejected = decorator.updatePlainTextContent("   \n  ")
+      #expect(!rejected)
+      #expect(decorator.item.text == "Lauren Tan 开发的 pstack")
+
+      // Non-text items (images and files) must not allow inline text editing.
+      let imageDecorator = HistoryItemDecorator(makeImageItem(tiff: false))
+      #expect(!imageDecorator.canEditTextInline)
+      #expect(!imageDecorator.updatePlainTextContent("should fail"))
+
+      let fileDecorator = HistoryItemDecorator(makeFileURLItem(URL(fileURLWithPath: "/tmp/a.png")))
+      #expect(!fileDecorator.canEditTextInline)
+    }
   }
 }

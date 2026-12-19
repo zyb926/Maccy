@@ -6,7 +6,7 @@ private struct HoverSelectionModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     content.onHover { hovering in
-      if hovering && !appState.navigator.isDragAndDropInProgress {
+      if hovering && !appState.navigator.isDragAndDropInProgress && !appState.isInlineEditingPreview {
         if appState.navigator.isMultiSelectInProgress {
           if !appState.navigator.isKeyboardNavigating {
             appState.navigator.hoverInMultiSelect(id: id)

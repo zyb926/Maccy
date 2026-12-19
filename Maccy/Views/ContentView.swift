@@ -65,6 +65,11 @@ struct ContentView: View {
       // dismissal, preventing the popup's key handler from receiving shortcuts.
       searchFocused = !isEditingItem
     }
+    .onChange(of: appState.isInlineEditingPreview) { wasEditing, isEditing in
+      if wasEditing && !isEditing && scenePhase == .active {
+        searchFocused = true
+      }
+    }
     // FloatingPanel is not a scene, so let's implement custom scenePhase..
     .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) {
       guard !appState.isEditingItem else { return }
