@@ -147,6 +147,14 @@ class Popup {
   }
 
   private func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+    if AppState.shared.isInlineEditingPreview {
+      if isHotKeyCode(Int(event.keyCode)), state == .toggle, isHotKeyModifiers(event.modifierFlags) {
+        close()
+        return nil
+      }
+      return event
+    }
+
     if !isClosed(),
        AppState.shared.multiSelectionEnabled,
        let window = AppState.shared.appDelegate?.panel,

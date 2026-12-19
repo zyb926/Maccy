@@ -18,6 +18,7 @@ class AppState: Sendable {
   var preview: SlideoutController
 
   var isEditingItem: Bool = false
+  var isInlineEditingPreview: Bool = false
   var isExportingSelection: Bool = false
   var suppressPopupAutoClose: Bool {
     return navigator.isDragAndDropInProgress || isEditingItem || isExportingSelection
@@ -98,6 +99,22 @@ class AppState: Sendable {
       flags: modifierFlags,
       forceSequential: forceSequential
     )
+    Task {
+      history.searchQuery = ""
+    }
+  }
+
+  @MainActor
+  func pasteEditedItem(_ item: HistoryItemDecorator) {
+    isInlineEditingPreview = false
+    popup.close()
+    Clipboard.shared.copy(item.item, removeFormatting: Defaults[.removeFormattingByDefault])
+    if Defaults[.pasteByDefault] {
+      Task { @MainActor in
+        try? await Task.sleep(for: .milliseconds(60))
+        Clipboard.shared.paste()
+      }
+    }
     Task {
       history.searchQuery = ""
     }

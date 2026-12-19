@@ -63,6 +63,46 @@ class HistoryItemDecorator: Identifiable, Hashable, HasVisibility {
 
   var isPinned: Bool { item.pin != nil }
   var isUnpinned: Bool { item.pin == nil }
+  var canEditTextInline: Bool {
+    !hasImage && !hasFileURLs && (hasPlainText || hasRichText) && !previewText.isTruncated
+  }
+
+  @MainActor
+  @discardableResult
+  func updatePlainTextContent(_ newText: String, persist: Bool = true) -> Bool {
+    guard canEditTextInline else { return false }
+    guard !newText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+    if newText == item.previewableText && !hasRichText {
+      return false
+    }
+
+    let stringType = NSPasteboard.PasteboardType.string.rawValue
+    let data = Data(newText.utf8)
+
+    let removedContents = item.contents.filter { $0.type != stringType }
+    item.contents.removeAll { $0.type != stringType }
+    if persist {
+      removedContents.forEach(Storage.shared.context.delete)
+    }
+
+    if let index = item.contents.firstIndex(where: { $0.type == stringType }) {
+      item.contents[index].value = data
+    } else {
+      item.contents.append(HistoryItemContent(type: stringType, value: data))
+    }
+
+    let newTitle = item.generateTitle()
+    item.title = newTitle
+    self.title = newTitle
+    self.previewText = SizedString(newText, maxParagraphBytes: Self.previewMaxParagraphSize)
+
+    if persist {
+      Storage.shared.context.processPendingChanges()
+      try? Storage.shared.context.save()
+    }
+
+    return true
+  }
 
   func hash(into hasher: inout Hasher) {
     // We need to hash title and attributedTitle, so SwiftUI knows it needs to update the view if they chage
